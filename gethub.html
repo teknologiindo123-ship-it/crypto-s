@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto Scanner - 30 Coin</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 { color: #2c3e50; }
+    table {
+      margin: 20px auto;
+      border-collapse: collapse;
+      width: 90%;
+      max-width: 1000px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px 12px;
+      text-align: center;
+    }
+    th {
+      background: #3498db;
+      color: white;
+    }
+    tr:nth-child(even) { background: #ecf0f1; }
+    .signal-buy { color: green; font-weight: bold; }
+    .signal-sell { color: red; font-weight: bold; }
+    .signal-hold { color: orange; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>?? Crypto Scanner (30 Coin Besar)</h1>
+  <p>Data real-time dari Binance API</p>
+  
+  <table id="cryptoTable">
+    <thead>
+      <tr>
+        <th>Coin</th>
+        <th>Harga (USDT)</th>
+        <th>Perubahan 24h (%)</th>
+        <th>Sinyal</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const symbols = [
+      "BTCUSDT","ETHUSDT","BNBUSDT","XRPUSDT","ADAUSDT",
+      "SOLUSDT","DOGEUSDT","TRXUSDT","DOTUSDT","MATICUSDT",
+      "LTCUSDT","SHIBUSDT","AVAXUSDT","UNIUSDT","LINKUSDT",
+      "ATOMUSDT","XLMUSDT","ETCUSDT","NEARUSDT","APTUSDT",
+      "FILUSDT","LDOUSDT","CROUSDT","QNTUSDT","ICPUSDT",
+      "ARBUSDT","OPUSDT","VETUSDT","AAVEUSDT","EOSUSDT"
+    ];
+
+    async function loadData() {
+      const tbody = document.querySelector("#cryptoTable tbody");
+      tbody.innerHTML = "";
+
+      for (let sym of symbols) {
+        try {
+          const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${sym}`);
+          const data = await res.json();
+
+          const price = parseFloat(data.lastPrice).toFixed(4);
+          const change = parseFloat(data.priceChangePercent).toFixed(2);
+
+          let signal = "";
+          if (change > 2) signal = `<span class='signal-buy'>BUY</span>`;
+          else if (change < -2) signal = `<span class='signal-sell'>SELL</span>`;
+          else signal = `<span class='signal-hold'>HOLD</span>`;
+
+          const row = `
+            <tr>
+              <td>${sym.replace("USDT","")}</td>
+              <td>$${price}</td>
+              <td>${change}%</td>
+              <td>${signal}</td>
+            </tr>
+          `;
+          tbody.innerHTML += row;
+        } catch (err) {
+          console.error("Error fetch:", sym, err);
+        }
+      }
+    }
+
+    loadData();
+    setInterval(loadData, 30000); // update setiap 30 detik
+  </script>
+</body>
+</html>
